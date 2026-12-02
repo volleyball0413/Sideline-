@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スタッフ管理・QRレジ画面 | コートサイド・テラスカフェ</title>
+  <link rel="stylesheet" href="./css/staff.css" />
+</head>
+<body>
+  <header class="staff-header no-print">
+    <div class="staff-brand">
+      <span class="brand-dot">🎾</span>
+      <div>
+        <strong id="staffStoreTitle">コートサイド・テラスカフェ</strong>
+        <span class="staff-sub" id="staffModeLabel">キッチン・個別/まとめレジ省力化システム</span>
+      </div>
+    </div>
+
+    <nav class="staff-nav">
+      <button type="button" class="snav-btn" data-stab="orders" id="ordersNavBtn">
+        🍳 注文・配膳 <span class="badge-pill hidden" id="pendingOrdersBadge">0</span>
+      </button>
+      <button type="button" class="snav-btn active" data-stab="register">
+        💴 QRレジ（個別・まとめ会計）
+      </button>
+      <button type="button" class="snav-btn" data-stab="menu">
+        📋 メニュー・写真・売上
+      </button>
+      <button type="button" class="snav-btn" data-stab="qrprint">
+        🖨️ 卓上QR印刷・デモ
+      </button>
+    </nav>
+
+    <div class="staff-actions">
+      <button type="button" class="sound-btn" id="soundToggleBtn" title="通知音のON/OFF">
+        🔔 通知音 ON
+      </button>
+    </div>
+  </header>
+
+  <div id="staffCallStrip" class="staff-call-strip hidden no-print"></div>
+
+  <main class="staff-main">
+    <!-- ==================== タブ1: キッチン・配膳 ==================== -->
+    <section id="stab-orders" class="stab-panel hidden">
+      <div id="staticModeKitchenInfo" class="panel-card mb-md hidden">
+        <h3>💡 GitHub Pages（サーバーレス）モードで動作中です</h3>
+        <p class="muted">
+          GitHub Pages単体モードでは、お客さまのスマホで商品を選んで注文を記録し、お帰りの際に<strong>「💴 お会計QR」をレジで読み取ることで全注文リストがレジ画面に自動転送</strong>されます。<br />
+          ※キッチンへのリアルタイム着信も使いたい場合は、同梱の <code>server.py</code>（ローカルWi-FiまたはRender無料連携）で起動すると自動有効化されます。
+        </p>
+      </div>
+
+      <div class="toolbar-row">
+        <div>
+          <h2>🍳 キッチン・配膳ボード</h2>
+          <p class="muted">スマホから注文が入ると自動で表示＆チャイムでお知らせします。</p>
+        </div>
+        <div class="toolbar-right">
+          <label class="toggle-check">
+            <input type="checkbox" id="showServedCheck" />
+            提供済みの注文も表示する
+          </label>
+          <button type="button" class="outline-btn" id="quickDemoSeedBtn">
+            🧪 サンプル注文(グループ7品)を試す
+          </button>
+        </div>
+      </div>
+
+      <div id="ordersGrid" class="orders-grid"></div>
+    </section>
+
+    <!-- ==================== タブ2: QRレジ会計（食べた商品を複数選択して自動合計！） ==================== -->
+    <section id="stab-register" class="stab-panel">
+      <div class="register-layout">
+        <!-- 左カラム：QRスキャン ＆ テーブル一覧 -->
+        <div class="reg-left-col">
+          <div class="panel-card">
+            <h3>📷 お客さまの「お会計QR」を読み取る</h3>
+            <p class="muted">
+              お客さまのスマホに表示されたQRコードをカメラにかざすと、そのテーブルが食べた全商品一覧が右側に開きます。
+            </p>
+
+            <div class="scanner-controls">
+              <button type="button" class="scan-primary-btn" id="startCameraBtn">
+                📷 カメラを起動してQR読取
+              </button>
+              <button type="button" class="outline-btn hidden" id="stopCameraBtn">
+                ⏹ カメラ停止
+              </button>
+              <label class="photo-scan-label">
+                📸 写真撮影で読取
+                <input type="file" id="photoQrInput" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
+
+            <div class="scanner-controls">
+              <button type="button" class="outline-btn" id="mergeScanBtn">
+                ➕ 別スマホのQRも追加読取（同じテーブルに合算）
+              </button>
+              <button type="button" class="outline-btn" id="regDemoBtn">
+                🧪 サンプル会計データを読み込む
+              </button>
+            </div>
+
+            <div id="cameraViewportWrap" class="camera-viewport-wrap hidden">
+              <video id="qrVideo" playsinline muted></video>
+              <div class="scan-guide-frame" id="scanGuideText">QRコードを枠内にかざしてください</div>
+            </div>
+            <p id="scannerStatusMsg" class="scanner-status muted"></p>
+
+            <form id="manualCodeForm" class="manual-code-form">
+              <input
+                type="text"
+                id="manualCodeInput"
+                placeholder="QRのURL貼り付け または テーブル番号(例: 3)"
+                autocomplete="off"
+              />
+              <button type="submit" class="action-btn">呼び出し</button>
+            </form>
+          </div>
+
+          <div class="panel-card mt-md" id="activeTablesPanel">
+            <h3>🪑 ご利用中のテーブル一覧（サーバー接続時）</h3>
+            <p class="muted">ワンタップでそのテーブルが食べた商品一覧を開けます。</p>
+            <div id="activeTablesRegList" class="active-tables-reg-list"></div>
+          </div>
+        </div>
+
+        <!-- 右カラム：そのテーブルが食べた商品一覧 ＆ 組み合わせ自動計算 -->
+        <div class="reg-right-col">
+          <div id="checkoutPlaceholder" class="panel-card empty-reg-card">
+            <div class="big-reg-icon">💴</div>
+            <h3>お客さまの「お会計QR」を読み取ってください</h3>
+            <p class="muted">
+              そのテーブルが注文した全商品がここに一覧表示されます。<br />
+              <strong>食べた商品をタップして複数選択するだけで、その人の合計金額が自動計算されます！</strong>
+            </p>
+          </div>
+
+          <div id="checkoutWorkPanel" class="panel-card checkout-work-panel hidden">
+            <div id="lastSubPaymentBanner" class="last-sub-payment-banner hidden"></div>
+
+            <div class="chk-header-banner">
+              <div id="regTableTitle">🪑 テーブル 3番 のご注文一覧</div>
+              <div class="chk-header-sub" id="regTableRemainSub">未会計 残り 0点（¥0）</div>
+            </div>
+
+            <div class="split-mode-toolbar">
+              <button type="button" class="split-mode-btn clear-mode" id="clearSelectionBtn">
+                👤 個別会計（選択クリアして1人分を選ぶ）
+              </button>
+              <button type="button" class="split-mode-btn all-mode" id="selectAllUnpaidBtn">
+                👥 残り全員分をまとめ会計（すべて選択）
+              </button>
+            </div>
+
+            <p class="tap-guide-text">
+              👇 お客さまが食べた商品をタップして選択してください（複数選択で自動合計されます）
+            </p>
+
+            <div id="regItemsChecklist" class="reg-items-checklist"></div>
+
+            <div class="reg-total-box">
+              <div>
+                <div class="selected-count-label" id="regSelectedCountLabel">選択中：0点</div>
+                <div class="selected-summary-pills" id="regSelectedSummaryPills">商品をタップして選んでください</div>
+              </div>
+              <strong id="regSelectedTotal">¥0</strong>
+            </div>
+
+            <div class="pay-method-section">
+              <div class="field-label">お支払い方法（店頭決済）：</div>
+              <div class="pay-method-grid">
+                <button type="button" class="pm-btn active" data-method="cash">💴 現金</button>
+                <button type="button" class="pm-btn" data-method="qr_pay">📱 PayPay・QR</button>
+                <button type="button" class="pm-btn" data-method="card">💳 カード・IC</button>
+              </div>
+            </div>
+
+            <div id="cashCalcBox" class="cash-calc-box">
+              <div class="field-label">お預かり金額（ワンタップまたは入力）：</div>
+              <div class="quick-cash-btns">
+                <button type="button" class="qcash-btn" data-cash="exact">ちょうど</button>
+                <button type="button" class="qcash-btn" data-cash="1000">¥1,000</button>
+                <button type="button" class="qcash-btn" data-cash="2000">¥2,000</button>
+                <button type="button" class="qcash-btn" data-cash="5000">¥5,000</button>
+                <button type="button" class="qcash-btn" data-cash="10000">¥10,000</button>
+              </div>
+              <div class="cash-input-row">
+                <label for="receivedCashInput">お預かり（円）:</label>
+                <input type="number" id="receivedCashInput" min="0" step="10" />
+              </div>
+              <div class="change-display-row">
+                <span>お釣り</span>
+                <strong id="changeAmountDisplay">¥0</strong>
+              </div>
+            </div>
+
+            <button type="button" class="complete-pay-btn" id="completePaymentBtn" disabled>
+              会計する商品をタップして選択してください
+            </button>
+
+            <div id="alreadyPaidSection" class="already-paid-section hidden">
+              <div class="already-paid-title">✅ このテーブルですでに会計済みの商品</div>
+              <div id="alreadyPaidList" class="already-paid-list"></div>
+            </div>
+          </div>
+
+          <div id="paymentDoneCard" class="panel-card payment-done-card hidden">
+            <div class="done-badge">🎉 テーブルのお会計がすべて完了しました！</div>
+            <div class="done-grid">
+              <div>今回のお支払い：<strong id="doneTotal">¥0</strong></div>
+              <div>お預かり：<strong id="doneReceived">¥0</strong></div>
+              <div class="done-change">お釣り：<strong id="doneChange">¥0</strong></div>
+            </div>
+            <p id="doneRemainingNote" class="muted"></p>
+            <button type="button" class="action-btn" id="nextCustomerRegBtn">次のお会計へ進む</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ3: メニュー＆写真登録・店舗設定・売上 ==================== -->
+    <section id="stab-menu" class="stab-panel hidden">
+      <div class="admin-grid">
+        <div class="panel-card">
+          <div class="toolbar-row">
+            <div>
+              <h3>📋 メニュー＆写真管理（4カテゴリ）</h3>
+              <p class="muted">
+                各商品の「📷 写真」ボタンからスマホ・PCの写真を設定できます。<br />
+                ※GitHub Pagesで他のスマホにも写真・編集メニューを反映するには「💾 GitHub用JSON書出」で保存した <code>menu_data.json</code> をGitHubに置いてください。
+              </p>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="outline-btn" id="exportMenuJsonBtn">💾 GitHub用 menu_data.json 書出</button>
+              <button type="button" class="action-btn" id="openAddMenuBtn">＋ 新メニュー追加</button>
+            </div>
+          </div>
+
+          <div class="staff-cat-filter" id="staffMenuCatFilter">
+            <button type="button" class="mini-pill-btn active" data-scat="all">すべて</button>
+            <button type="button" class="mini-pill-btn" data-scat="food">🍽️ フード</button>
+            <button type="button" class="mini-pill-btn" data-scat="soft_drink">🥤 ソフトドリンク</button>
+            <button type="button" class="mini-pill-btn" data-scat="night_menu">🌙 夜メニュー</button>
+            <button type="button" class="mini-pill-btn" data-scat="alcohol">🍺 アルコール</button>
+          </div>
+
+          <div id="staffMenuTable" class="staff-menu-list"></div>
+        </div>
+
+        <div class="side-stack">
+          <div class="panel-card">
+            <h3>📊 本日の売上集計</h3>
+            <div class="sales-kpi">
+              <span>本日売上合計</span>
+              <strong id="salesTotalKpi">¥0</strong>
+            </div>
+            <div class="sales-sub-grid" id="salesBreakdownGrid"></div>
+            <h4 class="mt-md">最近のお会計履歴</h4>
+            <div id="recentPaymentsList" class="recent-payments-list"></div>
+          </div>
+
+          <div class="panel-card mt-md">
+            <h3>⚙️ お店の案内・セルフサービス表示設定</h3>
+            <form id="storeSettingsForm" class="settings-form">
+              <label>店名
+                <input type="text" id="setStoreName" required />
+              </label>
+              <label>サブタイトル（バッジ）
+                <input type="text" id="setSubtitle" />
+              </label>
+              <label>ウェルカムメッセージ
+                <input type="text" id="setWelcomeMsg" />
+              </label>
+              <label>セルフサービス案内（お水・お手拭き等）
+                <input type="text" id="setSelfNotice" />
+              </label>
+              <label>テーブル数
+                <input type="number" id="setTableCount" min="1" max="30" />
+              </label>
+              <button type="submit" class="action-btn">設定を保存する</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ4: 卓上QRコード印刷 ＆ 動作確認 ==================== -->
+    <section id="stab-qrprint" class="stab-panel hidden">
+      <div class="panel-card no-print mb-md">
+        <div class="toolbar-row">
+          <div>
+            <h3>🖨️ 各テーブル設置用 QRコードPOP</h3>
+            <p class="muted">
+              GitHub Pagesで公開したら、そのURL（例：<code>https://ユーザー名.github.io/リポジトリ名</code>）が自動で入り、どのスマホからでも読み取れる卓上QRを印刷できます。<br />
+              公開ベースURL：
+              <input type="text" id="qrBaseUrlInput" class="inline-url-input" />
+              <button type="button" class="mini-pill-btn" id="refreshQrCardsBtn">URL反映</button>
+            </p>
+          </div>
+          <button type="button" class="scan-primary-btn" id="printQrCardsBtn">
+            🖨️ 卓上QRカードを印刷する
+          </button>
+        </div>
+
+        <div class="demo-links-box">
+          <strong>💡 お客さま用スマホ画面を確認するリンク：</strong>
+          <div class="demo-links-row" id="demoQuickLinks"></div>
+        </div>
+      </div>
+
+      <div id="printableQrGrid" class="printable-qr-grid"></div>
+    </section>
+  </main>
+
+  <!-- メニュー追加・編集＆写真登録モーダル -->
+  <div id="menuEditModal" class="smodal-backdrop hidden no-print">
+    <div class="smodal-card">
+      <div class="toolbar-row">
+        <h3 id="menuModalHeading">メニュー編集・写真設定</h3>
+        <button type="button" class="outline-btn" id="closeMenuModalBtn">✕ 閉じる</button>
+      </div>
+      <form id="menuEditForm" class="settings-form">
+        <input type="hidden" id="editMenuId" />
+        <label>カテゴリ
+          <select id="editMenuCategory">
+            <option value="food">🍽️ フード</option>
+            <option value="soft_drink">🥤 ソフトドリンク</option>
+            <option value="night_menu">🌙 夜メニュー</option>
+            <option value="alcohol">🍺 アルコール</option>
+          </select>
+        </label>
+
+        <!-- 写真アップロード＆プレビュー枠 -->
+        <div class="photo-upload-box">
+          <div class="field-label">📷 商品写真（大きくメニューに表示されます）</div>
+          <div id="editPhotoPreviewWrap" class="edit-photo-preview-wrap">
+            <img id="editPhotoPreviewImg" class="hidden" alt="プレビュー" src="" />
+            <div id="editPhotoEmptyHint" class="edit-photo-empty-hint">
+              写真未設定（大きなアイコンが表示されます）
+            </div>
+          </div>
+          <div class="photo-upload-btns">
+            <label class="photo-scan-label">
+              📁 スマホ・PCから写真を選ぶ
+              <input type="file" id="editMenuPhotoFile" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" class="outline-btn" id="clearMenuPhotoBtn">写真をクリア</button>
+          </div>
+          <input
+            type="text"
+            id="editMenuImageUrl"
+            placeholder="または画像パス/URL（例: ./images/pasta.jpg）"
+          />
+        </div>
+
+        <label>商品名
+          <input type="text" id="editMenuName" required placeholder="例：自家製レモンスカッシュ" />
+        </label>
+        <div class="two-col">
+          <label>税込価格（円）
+            <input type="number" id="editMenuPrice" required min="0" step="10" placeholder="580" />
+          </label>
+          <label>写真がない時の大アイコン
+            <input type="text" id="editMenuEmoji" placeholder="🍋" maxlength="4" />
+          </label>
+        </div>
+        <label>おすすめバッジ（任意）
+          <input type="text" id="editMenuBadge" placeholder="例：一番人気" />
+        </label>
+        <label>わかりやすい説明文
+          <input type="text" id="editMenuDesc" placeholder="商品の特徴を入力" />
+        </label>
+        <label>選べるオプション（カンマ区切り・不要なら「標準」）
+          <input type="text" id="editMenuOptions" placeholder="氷ふつう, 氷たっぷり, 氷少なめ" />
+        </label>
+        <div style="display:flex; gap:0.6rem; justify-content:space-between;">
+          <button type="button" class="outline-btn danger-text hidden" id="deleteMenuBtn">🗑 削除</button>
+          <button type="submit" class="scan-primary-btn" style="flex:1;">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 一覧から1タップ写真変更用の隠しファイル入力 -->
+  <input type="file" id="quickRowPhotoInput" accept="image/*" class="hidden" />
+  <canvas id="qrDecodeCanvas" class="hidden"></canvas>
+
+  <script src="./js/qr.js"></script>
+  <script src="./js/default_menu.js"></script>
+  <script src="./js/staff.js"></script>
+</body>
+</html>

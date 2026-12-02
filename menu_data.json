@@ -1,0 +1,303 @@
+{
+  "settings": {
+    "store_name": "コートサイド・テラスカフェ",
+    "subtitle": "プレオープン営業中",
+    "welcome_message": "テニスお疲れさまです🎾 ごゆっくりお過ごしください",
+    "self_service_notice": "💧 お冷・お手拭きはカウンター横にご用意しております（ご自由にお取りください）",
+    "table_count": "8"
+  },
+  "menu": [
+    {
+      "id": 1,
+      "category": "food",
+      "name": "親鳥カレー",
+      "description": "食べやすくカットしてお持ちします。ミニサラダ・季節のスープ付き。",
+      "price": 980,
+      "emoji": "🥪",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)",
+      "badge": "人気ランチ",
+      "is_available": true,
+      "sort_order": 1,
+      "options": [
+        "標準（2カット）",
+        "シェア用（4カット）"
+      ]
+    },
+    {
+      "id": 2,
+      "category": "food",
+      "name": "彩り野菜とグリルチキンのパワーサラダ",
+      "description": "テニス後のたんぱく質＆ビタミン補給に！全粒粉パン付き。",
+      "price": 1080,
+      "emoji": "🥗",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)",
+      "badge": "ヘルシー人気",
+      "is_available": true,
+      "sort_order": 2,
+      "options": [
+        "パン付き（標準）",
+        "パンなし（サラダ増量）"
+      ]
+    },
+    {
+      "id": 3,
+      "category": "food",
+      "name": "完熟トマトとモッツァレラの生パスタ",
+      "description": "もちもち食感の生パスタにフレッシュバジルが香る定番プレート。",
+      "price": 1150,
+      "emoji": "🍝",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)",
+      "badge": "",
+      "is_available": true,
+      "sort_order": 3,
+      "options": [
+        "普通盛り",
+        "少なめ（軽めご希望の方）"
+      ]
+    },
+    {
+      "id": 4,
+      "category": "food",
+      "name": "濃厚ベイクドチーズケーキ＆フルーツ添え",
+      "description": "甘さ控えめでさっぱりした味わい。運動後のご褒美デザートに。",
+      "price": 580,
+      "emoji": "🍰",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)",
+      "badge": "手作りスイーツ",
+      "is_available": true,
+      "sort_order": 4,
+      "options": [
+        "単品"
+      ]
+    },
+    {
+      "id": 5,
+      "category": "soft_drink",
+      "name": "自家製はちみつレモンスカッシュ",
+      "description": "輪切りレモンたっぷり！クエン酸でテニス後の体に染みわたります。",
+      "price": 580,
+      "emoji": "🍋",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fef9c3 0%, #fef08a 100%)",
+      "badge": "テニス後人気No.1",
+      "is_available": true,
+      "sort_order": 10,
+      "options": [
+        "氷ふつう",
+        "氷たっぷり",
+        "氷少なめ"
+      ]
+    },
+    {
+      "id": 6,
+      "category": "soft_drink",
+      "name": "フレッシュオレンジ＆グレープフルーツティー",
+      "description": "果汁と香り高いアールグレイを合わせた爽やかフルーツティー。",
+      "price": 620,
+      "emoji": "🍊",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #ffedd5 0%, #fdba74 100%)",
+      "badge": "ビタミン補給",
+      "is_available": true,
+      "sort_order": 11,
+      "options": [
+        "氷ふつう",
+        "氷たっぷり",
+        "氷少なめ"
+      ]
+    },
+    {
+      "id": 7,
+      "category": "soft_drink",
+      "name": "深煎りスッキリ・アイスコーヒー",
+      "description": "ゴクゴク飲めるクリアな後味。挽きたて豆を急冷ドリップしています。",
+      "price": 480,
+      "emoji": "🧊",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)",
+      "badge": "",
+      "is_available": true,
+      "sort_order": 12,
+      "options": [
+        "ブラック",
+        "ガムシロップ・ミルク付き",
+        "ミルクのみ付き",
+        "氷少なめ"
+      ]
+    },
+    {
+      "id": 8,
+      "category": "soft_drink",
+      "name": "ハンドドリップ・ホットコーヒー",
+      "description": "おしゃべりのお供にぴったりの香り豊かな中深煎りブレンド。",
+      "price": 480,
+      "emoji": "☕",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #f5f5f4 0%, #e7e5e4 100%)",
+      "badge": "",
+      "is_available": true,
+      "sort_order": 13,
+      "options": [
+        "ブラック",
+        "ミルク・砂糖付き",
+        "ミルクのみ付き"
+      ]
+    },
+    {
+      "id": 9,
+      "category": "soft_drink",
+      "name": "北海道ミルクのカフェラテ（アイス / ホット）",
+      "description": "濃厚エスプレッソにたっぷりミルクを合わせたやさしい味わい。",
+      "price": 550,
+      "emoji": "🥛",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fef3c7 0%, #e7e5e4 100%)",
+      "badge": "",
+      "is_available": true,
+      "sort_order": 14,
+      "options": [
+        "アイス（氷ふつう）",
+        "アイス（氷少なめ）",
+        "ホット"
+      ]
+    },
+    {
+      "id": 10,
+      "category": "night_menu",
+      "name": "特製ローストビーフ＆彩り前菜プレート",
+      "description": "しっとり仕上げたローストビーフと季節のデリ盛り合わせ。シェアにも最適！",
+      "price": 1380,
+      "emoji": "🥩",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)",
+      "badge": "夜の人気No.1",
+      "is_available": true,
+      "sort_order": 20,
+      "options": [
+        "標準"
+      ]
+    },
+    {
+      "id": 11,
+      "category": "night_menu",
+      "name": "ぷりぷり海老のガーリックシュリンプ",
+      "description": "香ばしいガーリックオイルで焼き上げたお酒が進む一皿。バゲット添え。",
+      "price": 980,
+      "emoji": "🍤",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)",
+      "badge": "おつまみに◎",
+      "is_available": true,
+      "sort_order": 21,
+      "options": [
+        "標準"
+      ]
+    },
+    {
+      "id": 12,
+      "category": "night_menu",
+      "name": "4種チーズの焼きたてクリスピーピザ",
+      "description": "薄焼きサクサク生地！テーブルの皆さまでつまみやすい8カット提供。",
+      "price": 1280,
+      "emoji": "🍕",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fef3c7 0%, #fde047 100%)",
+      "badge": "シェアにおすすめ",
+      "is_available": true,
+      "sort_order": 22,
+      "options": [
+        "はちみつ添え",
+        "はちみつなし"
+      ]
+    },
+    {
+      "id": 13,
+      "category": "night_menu",
+      "name": "揚げたてポテト＆オニオンリング盛り",
+      "description": "ホクホクのハーブ塩ポテトとサクサクオニオンリングのバスケット。",
+      "price": 680,
+      "emoji": "🍟",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fef9c3 0%, #fde68a 100%)",
+      "badge": "",
+      "is_available": true,
+      "sort_order": 23,
+      "options": [
+        "ケチャップ＆マヨ付き",
+        "塩少なめ"
+      ]
+    },
+    {
+      "id": 14,
+      "category": "alcohol",
+      "name": "キンキン生ビール（プレミアムモルツ）",
+      "description": "運動のあとの最高の一杯！冷えたグラスでお持ちします。",
+      "price": 650,
+      "emoji": "🍺",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fef08a 0%, #facc15 100%)",
+      "badge": "乾杯の定番",
+      "is_available": true,
+      "sort_order": 30,
+      "options": [
+        "中ジョッキ"
+      ]
+    },
+    {
+      "id": 15,
+      "category": "alcohol",
+      "name": "自家製・瀬戸内生レモンサワー",
+      "description": "国産レモンを丸ごと絞った甘すぎない爽快サワー。",
+      "price": 580,
+      "emoji": "🍋",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #ecfccb 0%, #bef264 100%)",
+      "badge": "すっきり爽快",
+      "is_available": true,
+      "sort_order": 31,
+      "options": [
+        "氷ふつう",
+        "氷少なめ"
+      ]
+    },
+    {
+      "id": 16,
+      "category": "alcohol",
+      "name": "強炭酸ハイボール",
+      "description": "シュワッと爽快！お食事にもおつまみにもよく合います。",
+      "price": 550,
+      "emoji": "🥃",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%)",
+      "badge": "",
+      "is_available": true,
+      "sort_order": 32,
+      "options": [
+        "レモン入り",
+        "レモンなし"
+      ]
+    },
+    {
+      "id": 17,
+      "category": "alcohol",
+      "name": "グラスワイン（赤 ／ 白 ／ スパークリング）",
+      "description": "フルーティーで飲みやすい厳選ワインをグラスでお気軽に。",
+      "price": 650,
+      "emoji": "🍷",
+      "image_url": "",
+      "bg_theme": "linear-gradient(135deg, #fce7f3 0%, #f9a8d4 100%)",
+      "badge": "女性に人気",
+      "is_available": true,
+      "sort_order": 33,
+      "options": [
+        "スパークリング（泡）",
+        "白ワイン（辛口すっきり）",
+        "赤ワイン（ミディアム）"
+      ]
+    }
+  ]
+}

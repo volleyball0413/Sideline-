@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>かんたんスマホ注文＆お会計QR | コートサイド・テラスカフェ</title>
+  <link rel="stylesheet" href="./css/customer.css" />
+</head>
+<body>
+  <!-- 1. トップヘッダー（常時表示：テーブル番号・文字サイズ切替） -->
+  <header class="top-header">
+    <div class="header-left">
+      <button type="button" class="table-pill-btn" id="headerTableBtn" title="テーブル番号の確認・変更">
+        🪑 <span id="headerTableBadge">テーブル 1番</span>
+      </button>
+      <span class="store-header-name" id="headerStoreName">コートサイド・テラスカフェ</span>
+    </div>
+    <div class="header-right">
+      <button type="button" class="font-toggle-btn" id="fontToggleBtn" aria-pressed="false">
+        🔍 文字を大きく
+      </button>
+    </div>
+  </header>
+
+  <!-- URLに ?table= が無い場合や変更時に表示される「テーブル番号選択」カード -->
+  <section id="tablePickScreen" class="welcome-screen hidden">
+    <div class="welcome-card">
+      <div class="welcome-brand">
+        <div class="brand-badge" id="storeSubtitle">プレオープン営業中</div>
+        <h1 id="storeNameHeading">コートサイド・テラスカフェ</h1>
+        <p class="welcome-sub" id="storeWelcomeMsg">テニスお疲れさまです🎾 ごゆっくりお過ごしください</p>
+      </div>
+
+      <div class="step-box">
+        <div class="step-label">お席のテーブル番号をタップしてください</div>
+        <div class="table-grid" id="tableNumberGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. メイン注文＆お会計QR画面 -->
+  <main id="mainApp" class="main-app">
+    <div class="welcome-inline-box">
+      <strong id="inlineWelcomeTitle">🎾 テニスお疲れさまです！ごゆっくりお過ごしください</strong>
+      <div class="notice-banner" id="selfServiceBanner">
+        <span id="selfServiceText">💧 お冷・お手拭きはカウンター横にご用意しております（ご自由にお取りください）</span>
+      </div>
+    </div>
+
+    <!-- わかりやすい3タブ切り替え -->
+    <nav class="main-tabs" aria-label="画面切り替え">
+      <button type="button" class="tab-btn active" data-tab="menu">
+        <span class="tab-icon">🍽️</span>
+        <span class="tab-label">メニュー注文</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="history">
+        <span class="tab-icon">🧾</span>
+        <span class="tab-label">注文した商品</span>
+        <span class="tab-count hidden" id="historyCountBadge">0</span>
+      </button>
+      <button type="button" class="tab-btn highlight-checkout" data-tab="checkout">
+        <span class="tab-icon">💴</span>
+        <span class="tab-label">お会計QR</span>
+      </button>
+    </nav>
+
+    <!-- タブA: メニュー一覧（4大カテゴリ＋大きな写真カード） -->
+    <section id="tab-menu" class="tab-panel">
+      <div class="category-section">
+        <div class="category-main-grid" id="categoryBar">
+          <button type="button" class="cat-btn active" data-cat="food">
+            <span class="cat-big-emoji">🍽️</span>
+            <span>フード</span>
+          </button>
+          <button type="button" class="cat-btn" data-cat="soft_drink">
+            <span class="cat-big-emoji">🥤</span>
+            <span>ソフトドリンク</span>
+          </button>
+          <button type="button" class="cat-btn" data-cat="night_menu">
+            <span class="cat-big-emoji">🌙</span>
+            <span>夜メニュー</span>
+          </button>
+          <button type="button" class="cat-btn" data-cat="alcohol">
+            <span class="cat-big-emoji">🍺</span>
+            <span>アルコール</span>
+          </button>
+        </div>
+        <button type="button" class="cat-all-btn" data-cat="all" id="catAllBtn">
+          ✨ すべてのメニューを一覧で見る
+        </button>
+      </div>
+
+      <p class="tax-note">※すべて<strong>税込価格</strong>です。お席から何度でも追加注文できます。</p>
+
+      <div id="menuList" class="menu-list"></div>
+
+      <div class="help-call-box" id="helpCallBox">
+        <p>お水・お手拭きはセルフサービスです。お困りの際はこちら：</p>
+        <button type="button" class="secondary-btn" id="openCallModalBtn">🔔 店員さんを呼ぶ</button>
+      </div>
+    </section>
+
+    <!-- タブB: このテーブルの注文履歴 -->
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="summary-single-card">
+        <div>
+          <div class="sum-title">🪑 このテーブルの未会計合計（税込）</div>
+          <div class="sum-sub-note">※レジにて食べた分ずつの個別会計もできます</div>
+        </div>
+        <div class="sum-price" id="histTableTotal">¥0</div>
+      </div>
+
+      <div id="historyEmptyBox" class="empty-state-box">
+        <div class="empty-emoji">🍵</div>
+        <p>まだご注文がありません。<br />「メニュー注文」から商品をお選びください。</p>
+        <button type="button" class="primary-btn" data-goto-tab="menu">🍽️ メニューを見る</button>
+      </div>
+
+      <div id="historyContent" class="hidden">
+        <h2 class="section-heading">ご注文済みの商品一覧</h2>
+        <div id="tableHistoryList" class="history-list"></div>
+
+        <div class="go-checkout-banner">
+          <p>
+            お帰りの際は、下のボタンから<strong>お会計用QRコード</strong>を表示してレジへお持ちください😊<br />
+            <small>（レジでスタッフが食べた商品を選んで<strong>個別会計</strong>も<strong>まとめ会計</strong>もいたします）</small>
+          </p>
+          <button type="button" class="primary-giant-btn" data-goto-tab="checkout">
+            💴 お会計用QRコードを表示する
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- タブC: お会計QRコード（レジ提示用） -->
+    <section id="tab-checkout" class="tab-panel hidden">
+      <div id="paidCompleteBox" class="paid-complete-box hidden">
+        <div class="paid-check-icon">✅</div>
+        <h2>お会計が完了しました！</h2>
+        <p>本日はご来店いただき誠にありがとうございました🎾<br />またのお越しを心よりお待ちしております😊</p>
+        <div class="paid-receipt-mini" id="paidSummaryText"></div>
+      </div>
+
+      <div id="checkoutEmptyBox" class="empty-state-box">
+        <div class="empty-emoji">💴</div>
+        <p>まだお会計するご注文がありません。</p>
+        <button type="button" class="primary-btn" data-goto-tab="menu">🍽️ メニューへ戻る</button>
+      </div>
+
+      <div id="checkoutActiveBox" class="hidden">
+        <div class="split-friendly-banner">
+          💡 <strong>個別会計もまとめ会計もそのままレジへ！</strong><br />
+          このQRコードをレジでお見せください。お一人ずつ食べた商品をスタッフが選んで別々にお会計することもできます😊
+        </div>
+
+        <div class="qr-ticket-card">
+          <div class="qr-ticket-header" id="qrTicketHeader">
+            テーブル 1番 お会計用QRコード
+          </div>
+          <p class="qr-sub-instruction">📱 この画面をレジのスタッフにお見せください</p>
+
+          <div class="qr-image-wrap">
+            <img id="checkoutQrImg" alt="お会計用QRコード" src="" />
+          </div>
+
+          <div class="qr-code-number-box">
+            <span class="code-label">テーブル番号</span>
+            <span class="code-value" id="checkoutShortCode">T01</span>
+          </div>
+
+          <div class="qr-total-row">
+            <span>お支払い合計（税込）</span>
+            <strong class="qr-total-price" id="qrDisplayTotal">¥0</strong>
+          </div>
+
+          <div id="partialPaidNotice" class="partial-paid-notice hidden"></div>
+          <div class="qr-items-breakdown" id="qrItemsBreakdown"></div>
+        </div>
+
+        <div id="staticResetWrap" class="static-reset-wrap hidden">
+          <button type="button" class="secondary-btn" id="staticClearOrdersBtn">
+            🔄 お会計終了後に注文データをリセットする
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 画面下部固定「注文かご」バー -->
+  <div id="floatingCartBar" class="floating-cart-bar hidden">
+    <div class="cart-bar-info">
+      <span class="cart-count-pill" id="cartCountBadge">0品</span>
+      <span class="cart-total-text" id="cartTotalText">¥0</span>
+    </div>
+    <button type="button" class="cart-open-btn" id="openCartModalBtn">
+      🛒 注文かごを見る・注文する →
+    </button>
+  </div>
+
+  <!-- モーダル1: オプション＆数量選択モーダル -->
+  <div id="optionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="optModalTitle">商品オプション</h3>
+        <button type="button" class="close-x-btn" id="closeOptModalBtn">✕ 閉じる</button>
+      </div>
+      <div id="optModalPhotoWrap" class="opt-modal-photo-wrap hidden">
+        <img id="optModalPhoto" alt="" src="" />
+      </div>
+      <p class="opt-price-line" id="optModalPrice">¥0（税込）</p>
+
+      <div class="opt-section">
+        <div class="opt-label">お好みを選んでください：</div>
+        <div id="optChoicesList" class="opt-choices-list"></div>
+      </div>
+
+      <div class="opt-section">
+        <div class="opt-label">数量（何個頼みますか？）：</div>
+        <div class="qty-control-large">
+          <button type="button" class="qty-btn" id="optQtyMinus">−</button>
+          <span class="qty-num" id="optQtyValue">1</span>
+          <button type="button" class="qty-btn" id="optQtyPlus">＋</button>
+        </div>
+      </div>
+
+      <button type="button" class="primary-giant-btn" id="confirmAddCartBtn">
+        ＋ 注文かごに入れる
+      </button>
+    </div>
+  </div>
+
+  <!-- モーダル2: 注文かご確認＆送信モーダル -->
+  <div id="cartModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>🛒 注文かごの確認</h3>
+        <button type="button" class="close-x-btn" id="closeCartModalBtn">✕ 閉じる</button>
+      </div>
+
+      <div id="cartItemsContainer" class="cart-items-container"></div>
+
+      <div class="note-section">
+        <div class="opt-label">ひとこと要望（任意）：</div>
+        <div class="quick-tags">
+          <button type="button" class="tag-chip" data-note="取り皿をお願いします">🍽️ 取り皿ほしい</button>
+          <button type="button" class="tag-chip" data-note="氷多めでお願いします">🧊 氷多め</button>
+          <button type="button" class="tag-chip" data-note="食後に持ってきてください">🍰 食後希望</button>
+        </div>
+        <input
+          type="text"
+          id="orderNoteInput"
+          class="note-input"
+          placeholder="その他のご希望があれば入力してください"
+          maxlength="60"
+        />
+      </div>
+
+      <div class="cart-summary-box">
+        <span>今回の注文合計（税込）</span>
+        <strong id="cartModalTotal">¥0</strong>
+      </div>
+
+      <button type="button" class="primary-giant-btn confirm-order-btn" id="submitOrderBtn">
+        ✅ この内容で注文する
+      </button>
+    </div>
+  </div>
+
+  <!-- モーダル3: 注文完了あんしん画面 -->
+  <div id="orderSuccessModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet center-sheet">
+      <div class="big-success-emoji">🎉</div>
+      <h3>ご注文を受け付けました！</h3>
+      <p class="success-desc" id="orderSuccessDesc">
+        お席でお待ちください😊<br />
+        お帰りの際は<strong>「💴 お会計QR」</strong>をレジでお見せください。
+      </p>
+      <div class="self-water-reminder" id="modalSelfWaterReminder">
+        💧 お水・お手拭きはカウンター横よりご自由にお取りいただけます
+      </div>
+      <div class="modal-dual-btns">
+        <button type="button" class="secondary-btn" id="successViewHistoryBtn">💴 お会計QRを見る</button>
+        <button type="button" class="primary-btn" id="successBackMenuBtn">🍽️ メニューに戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル4: 店員さん呼び出しモーダル -->
+  <div id="callStaffModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>🔔 店員さんを呼ぶ</h3>
+        <button type="button" class="close-x-btn" id="closeCallModalBtn">✕ 閉じる</button>
+      </div>
+      <p class="step-help">ご用件をタップしてお知らせください（スタッフが順番に伺います）</p>
+      <div class="call-reason-grid">
+        <button type="button" class="call-reason-btn" data-reason="注文・メニューについて聞きたい">📋 注文について聞きたい</button>
+        <button type="button" class="call-reason-btn" data-reason="取り皿・カトラリーがほしい">🍴 取り皿・スプーン等</button>
+        <button type="button" class="call-reason-btn" data-reason="お会計について">💴 お会計について</button>
+        <button type="button" class="call-reason-btn" data-reason="その他のお手伝い">🙋 その他のお願い</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/qr.js"></script>
+  <script src="./js/default_menu.js"></script>
+  <script src="./js/customer.js"></script>
+</body>
+</html>
